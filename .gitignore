@@ -1,0 +1,55 @@
+# ── Render output & working files ─────────────────────────────────────────
+# Videos, frames, narration audio, storyboards, .html-video/ build cache
+/videos/
+
+# html-video writes its project cache next to the storyboard it builds
+.html-video/
+**/.html-video/
+
+# Stray renders that hv.mjs export may drop in the repo root
+/*.mp4
+/*.webm
+/*.mov
+
+# ── Local tool installs (third-party / large, re-creatable) ──────────────
+# html-video checkout + node_modules (~1.2 GB)
+/html-video/
+# chotu-tts is its own git clone (https://github.com/KingNish24/chotu-tts)
+/chotu-tts/
+# Python virtualenv
+/.venv/
+venv/
+
+# ── Node / JS ─────────────────────────────────────────────────────────────
+node_modules/
+.pnpm-store/
+.npm
+
+# ── Python ────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# ── Secrets / local config ────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Caches, logs, temp ────────────────────────────────────────────────────
+.cache/
+*.log
+*.tmp
+*.swp
+*.swo
+.~*
+
+# ── OS / editor junk ──────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+._*
+.vscode/
+.idea/

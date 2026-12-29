@@ -1,0 +1,66 @@
+{
+  "name": "How to back up a folder on Ubuntu",
+  "slug": "backup-folder-ubuntu",
+  "intent": "explainer: teach a complete beginner how to back up a folder on Ubuntu in three steps",
+  "synopsis": "A 45-second beginner tutorial that shows three steps to back up a folder on Ubuntu.",
+  "aspect": "16:9",
+  "fps": 30,
+  "template": "frame-build-minimal",
+  "voice": "af_heart",
+  "minSec": 3,
+  "audio": {
+    "leadSec": 0.35,
+    "tailSec": 0.55,
+    "musicVolumeDb": -20,
+    "fadeOutSec": 1.5
+  },
+  "output": "backup-folder-ubuntu.mp4",
+  "frames": [
+    {
+      "id": "hook",
+      "kind": "text",
+      "title": "Hook",
+      "intent": "intro",
+      "minSec": 4,
+      "narration": "Your laptop will fail one day. Here is how to make sure your files survive it, in three steps.",
+      "html": "frames/01-hook.html",
+      "sfx": [
+        { "at": 0.30, "name": "swipe-3" },
+        { "at": 1.35, "name": "pop-7" }
+      ]
+    },
+    {
+      "id": "step_1",
+      "kind": "text",
+      "title": "Step 1 — Pick the folder",
+      "intent": "step",
+      "narration": "Step one. Open the folder you want to protect, right click, and choose Compress. This makes a single archive file.",
+      "html": "frames/02-step-1.html"
+    },
+    {
+      "id": "step_2",
+      "kind": "text",
+      "title": "Step 2 — Copy it elsewhere",
+      "intent": "step",
+      "narration": "Step two. Copy that archive to a different place. A USB drive, an external disk, or cloud storage all work. Different device, not just a different folder.",
+      "html": "frames/03-step-2.html"
+    },
+    {
+      "id": "step_3",
+      "kind": "text",
+      "title": "Step 3 — Test the restore",
+      "intent": "step",
+      "narration": "Step three. Open the archive from the backup and check that your files are really inside. A backup you have never restored is only a hope.",
+      "html": "frames/04-step-3.html"
+    },
+    {
+      "id": "recap",
+      "kind": "text",
+      "title": "Recap",
+      "intent": "outro",
+      "minSec": 5,
+      "narration": "That is it. Compress the folder, copy the archive somewhere else, and test a restore. Do it today, not later.",
+      "html": "frames/05-recap.html"
+    }
+  ]
+}
