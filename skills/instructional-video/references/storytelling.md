@@ -19,6 +19,7 @@ Total: 5–8 frames for a 60 s video, 8–12 for 90–120 s. Above ~10 frames, c
 - **Concrete > abstract**: real menu names, real file names, real numbers, real command lines. If the topic is software, show the command as code text on screen.
 - **No walls of text.** Bullets are cues, the voice carries the explanation.
 - **Continuity without counters**: keep the same grid, palette, kicker placement and corner radius across frames; vary the layout only for hook/recap. The sequence is carried by the voiceover and kicker chips — **never put "Step 2 of 4" badges, progress bars, "0N / 05" tags, chapter dots or timelines on screen** (they waste space and read as filler).
+- **Visual style**: use a plain white/black background and contrasting text by default; limit accents to one or two colors. Avoid decorative gradients and dense, card-heavy infographic layouts.
 
 ## Storyboard schema (`storyboard.json`)
 
@@ -28,7 +29,7 @@ Total: 5–8 frames for a 60 s video, 8–12 for 90–120 s. Above ~10 frames, c
   "slug": "backup-folder-ubuntu",          // default output name: <slug>.mp4
   "intent": "explainer",                   // free text description for the project
   "synopsis": "One-line summary of the video",
-  "aspect": "16:9",                        // 16:9 | 9:16 | 1:1 | 4:5  (or set "resolution")
+  "aspect": "9:16",                        // default mobile/TikTok; use 16:9 | 1:1 | 4:5 when requested
   "fps": 30,
   "template": "frame-build-minimal",       // style reference (optional, must exist in templates/)
   "voice": "af_heart",                     // Chotu-TTS voice
@@ -65,7 +66,7 @@ Total: 5–8 frames for a 60 s video, 8–12 for 90–120 s. Above ~10 frames, c
 ## Quality checklist before export
 
 - [ ] Every step frame has exactly one action verb as its headline.
-- [ ] On-screen text fits with generous margins at both 1920×1080 and 1080×1920 (use vw/vh units).
+- [ ] On-screen text fits with generous margins at the requested size (default mobile 1080×1920; use vw/vh units).
 - [ ] No progress bar, step badge, "0N / 05" tag, timeline, chapter dots or step counter anywhere on screen.
 - [ ] Air between blocks: header → kicker clear, headline → art ≥ 5.5vw (9:16) / ≥ 3vw (16:9), card-to-card ≥ 2.6vw (9:16) / ≥ 1.8vw (16:9); lowest element above the bottom safe zone (~80–82% of height in 9:16).
 - [ ] Spoken script reads naturally aloud; numbers/APIs written as spoken.
@@ -73,3 +74,4 @@ Total: 5–8 frames for a 60 s video, 8–12 for 90–120 s. Above ~10 frames, c
 - [ ] Titles, bullets and captions share one font family and at most two accent colors.
 - [ ] Contrast is strong (dark text on light or light text on dark; no low-contrast gray body text).
 - [ ] Big animation beats (flip, stamp, card/table/core pop, underline swipe, meter fill, CTA) have an `sfx` cue in `storyboard.json` timed to the CSS delay; no two hits < 0.25 s apart; no SFX generated online.
+- [ ] Check the project-root `characters/SVG/` library first for a suitable local character illustration. Copy chosen SVGs into the video and active html-video project assets, verify relative paths in the render, and honor known license/attribution requirements. License-safe third-party icons are optional; never hotlink assets or pass off copied artwork as original.

@@ -34,7 +34,7 @@ Chotu venv setup (no sudo; uv fetches Python 3.12 because system Python 3.14 has
 
 ## 1. Brief — ask only what is missing
 
-Topic + what the viewer should be able to DO afterwards · audience/skill level · **language** · length (default ~60–90 s) · aspect (default `16:9`; `9:16` for Shorts/Reels) · voice (default `af_heart`) · background music (default none) · sound effects (default **on** — local SFX from `sound-effect/` on the HTML animation beats, see §6b; only skip if the user asks for silent/voice-only).
+Topic + what the viewer should be able to DO afterwards · audience/skill level · **language** · length (default ~60–90 s) · aspect (default mobile-first `9:16` for TikTok/Shorts/Reels; use `16:9` only when requested) · voice (default `af_heart`) · background music (default none) · sound effects (default **on** — local SFX from `sound-effect/` on the HTML animation beats, see §6b; only skip if the user asks for silent/voice-only).
 **Chotu-TTS is English-only.** If the video is not in English: no Chotu voiceover — build on-screen text/captions only, or tell the user the voice must come from elsewhere.
 
 ## 2. Script + storyboard
@@ -58,9 +58,16 @@ $HV inspect-template frame-build-minimal
 Open the template's HTML (`html-video/templates/<id>/index.html` or `source/index.html`) and reuse its palette, typography, layout and motion language to **author fresh frame HTML yourself** (templates are style references — their input schemas are empty). Good bases: `frame-build-minimal`, `frame-swiss-grid`, `frame-vignelli`, `frame-kinetic-type`, `vfx-text-cursor`, `frame-decision-tree`; `frame-data-chart-nyt`/`frame-data-rollup` for numbers; `frame-logo-outro` for end cards.
 Starting points in `assets/`: `example-frame-hook.html`, `example-frame-step.html` (16:9, vw-based, no progress bars — chip → headline → cues/art with room to breathe).
 
+### Visual direction — clean editorial, not infographic-heavy
+
+- Default to a plain white background with near-black text, or a plain near-black background with white text. Use one or two strong accent colors to highlight important words, dates, or illustration details.
+- Avoid decorative gradients, glowing effects, dense dashboards, stacks of outlined cards, excessive labels, and ornamental grids. Keep motion restrained and let the narration and illustration carry the story.
+- Prefer one clear, locally supplied character illustration over several decorative widgets. The project-root `characters/SVG/` library is the first place to look for character artwork; select a figure that fits the beat and preserve it as an SVG asset.
+
 Frame HTML rules (renderer is Playwright Chromium recording + ffmpeg, explicit duration — details in `references/html-video.md`):
-- Complete `<!doctype html>…</html>`, full-bleed, `html,body{margin:0;height:100%;overflow:hidden}`, no scrollbars, nothing clipped at 1920×1080 or 1080×1920 (use `vw`/`vh`, `clamp()`).
+- Complete `<!doctype html>…</html>`, full-bleed, `html,body{margin:0;height:100%;overflow:hidden}`, no scrollbars, nothing clipped at the target size (default 1080×1920; use `vw`/`vh`, `clamp()`).
 - CSS `@keyframes` that end with `forwards`; message readable within ~1.5 s and held to the end. Time animations with per-element `animation-delay`; no `--dur`/`--progress` timers, progress bars or step counters.
+- Illustrations: prefer the local project-root `characters/SVG/` assets, or original, locally embedded SVG artwork with a friendly flat-vector feel. Third-party icon libraries (for example Lucide or Heroicons) are optional when they improve clarity. Copy selected files into `videos/<slug>/assets/characters/` and the active `.html-video/projects/<id>/assets/characters/` folder, then reference them from frame HTML with a relative path that works in both locations (for example `../assets/characters/Feliz.svg`). Keep renders offline; check licenses and include required attribution when known. Do not hotlink assets or pass off copied artwork as original.
 - Offline-safe: system font stack or Google Fonts `<link>` (renderer waits for fonts); inline SVG/CSS shapes/emoji instead of external images; no videos.
 - Tag visible text with `data-hv-text="stable_key"`.
 - Retime every animation delay to the `durationSec` that `narration.py` writes back into `storyboard.json` (next step).
@@ -169,9 +176,9 @@ python3 <skill>/scripts/sfx.py finalize --spec $V/storyboard.json   # platform p
 - **Watch for stalled frame renders**: the engine renders one MP4 per frame into `<project>/.html-video/projects/<id>/frames/NN.mp4`. If one is much smaller than its neighbours or its render took far longer, Chromium stalled mid-frame and froze the picture (typically the last frame, ~4 s of frozen animation). `sfx.py finalize` cannot see this — re-run `hv.mjs export` and re-check that frame's end still.
 - Fix loop: frame HTML → `hv.mjs frame …` → `hv.mjs export …` → `sfx.py finalize …` → re-check that still. Changing narration or durations → `narration.py` → `hv.mjs build` → `attach` → `export` → `sfx.py build` (cues shift with frame starts!) → `sfx.py finalize`. Changing only cues → `sfx.py build` → `sfx.py finalize`.
 
-## 8. Format variants (9:16 Shorts/Reels/TikTok, 1:1)
+## 8. Format variants (mobile-first 9:16, plus landscape/1:1 when requested)
 
-A vertical version is a **separate project folder** (e.g. `videos/<slug>-vertical/`) with `"aspect":"9:16"` → 1080×1920, **not a crop**. Author fresh frame HTML for portrait:
+A vertical version is the **default**: create `videos/<slug>/` with `"aspect":"9:16"` → 1080×1920. If an existing landscape cut must be preserved, make the mobile edit a separate project folder (e.g. `videos/<slug>-vertical/`); never crop landscape to portrait. Author fresh frame HTML for portrait:
 - Design at 1080×1920 using `vw` (1vw = 10.8px): brand/header at `top:4.3vh`, main column at `top:10.6–11vh` with 6.4vw side margins; one column: chip → headline (`margin-top` 2.4–2.6vw, explicit `.line` blocks, 9–10.4vw font) → art (`margin-top` 5.5–6vw) → optional caption rows. Stacked cards stay ≥ 2.6vw apart; keep the lowest element above ~80–82vh (TikTok/Reels UI and captions cover the bottom). **No progress bar, step counter or timeline** at the top or bottom. 3–4 lines of headline max.
 - Scale 16:9 art elements by `×2.3` when reusing them (table `33.5×21.5vw` → `78×50vw`, cards `25×29vw` → `44×50vw`, icon tiles `4.3vw` → `11–12vw`).
 - Shorter script for social (~40–50 s): trim each scene to its strongest sentences, update `frames[].narration`, **delete every `frames[].durationSec`** (narration.py keeps an existing longer duration, so shortening won't shrink the frame otherwise), then re-run `narration.py` and re-time the CSS animation delays to the new durations.

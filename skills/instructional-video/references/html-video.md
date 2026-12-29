@@ -91,7 +91,7 @@ Template HTML may be a single file (`index.html`) or an entry that stitches `com
 - Key message must be readable within ~1.5 s and stay until the end. Do not loop away the content; do not rely on timers longer than `durationSec`.
 - A frame's duration is fixed by the graph (`durationSec`); time animations with per-element `animation-delay`. Don't add progress bars, step counters or timelines — the frame doesn't need to show time (`--dur` / `--progress` timers are unnecessary chrome).
 - Google Fonts `<link>` is fine (renderer waits for them) but offline-safe = system font stack (`system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`; mono: `ui-monospace, "Cascadia Code", Menlo, Consolas, monospace`). If a font fails to load, text flashes/falls back.
-- No external images/videos that may 404 or be slow; inline SVG, CSS shapes, emoji are safest. Base64 small logos if needed.
+- No hotlinked images/videos that may 404 or be slow. The project-root `characters/SVG/` assets can be copied into `<video>/assets/characters/` and the active `.html-video/projects/<id>/assets/characters/` directory, then referenced from frame HTML with a project-relative URL such as `../assets/characters/Feliz.svg`. Verify the URL from both source-frame and renderer-frame locations. Inline SVG/CSS shapes are also safe offline choices. Base64 small logos if needed.
 - Tag visible text nodes with `data-hv-text="stable_key"` (studio inline-edit convention; harmless otherwise).
 
 ## Install notes (this machine, done 2026-12-29)

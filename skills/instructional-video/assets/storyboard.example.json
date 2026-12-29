@@ -3,7 +3,7 @@
   "slug": "backup-folder-ubuntu",
   "intent": "explainer: teach a complete beginner how to back up a folder on Ubuntu in three steps",
   "synopsis": "A 45-second beginner tutorial that shows three steps to back up a folder on Ubuntu.",
-  "aspect": "16:9",
+  "aspect": "9:16",
   "fps": 30,
   "template": "frame-build-minimal",
   "voice": "af_heart",
