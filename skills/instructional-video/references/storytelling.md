@@ -73,5 +73,6 @@ Total: 5–8 frames for a 60 s video, 8–12 for 90–120 s. Above ~10 frames, c
 - [ ] No frame depends on something said in another frame to be legible (viewers scan).
 - [ ] Titles, bullets and captions share one font family and at most two accent colors.
 - [ ] Contrast is strong (dark text on light or light text on dark; no low-contrast gray body text).
+- [ ] Use a consistent Lucide SVG for a distinct point or step only when it aids scanning; keep icons sparse and locally bundled. Use Microillustrations MCP for scene art only when configured and authorized, then save the selected asset locally.
 - [ ] Big animation beats (flip, stamp, card/table/core pop, underline swipe, meter fill, CTA) have an `sfx` cue in `storyboard.json` timed to the CSS delay; no two hits < 0.25 s apart; no SFX generated online.
-- [ ] Check the project-root `characters/SVG/` library first for a suitable local character illustration. Copy chosen SVGs into the video and active html-video project assets, verify relative paths in the render, and honor known license/attribution requirements. License-safe third-party icons are optional; never hotlink assets or pass off copied artwork as original.
+- [ ] Check the project-root `characters/SVG.zip` archive first for a suitable local character illustration. Copy chosen SVGs into the video and active html-video project assets, verify relative paths in the render, and honor known license/attribution requirements. License-safe third-party icons are optional; never hotlink assets or pass off copied artwork as original.

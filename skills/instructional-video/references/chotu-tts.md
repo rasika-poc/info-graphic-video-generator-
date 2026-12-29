@@ -82,6 +82,6 @@ blended.tofile("blend.bin")            # pass voice_path="blend.bin" to synthesi
 
 ## Limits
 
-- English only. For other languages: no Chotu voiceover — either use on-screen text/captions only, record human voice, or pick another TTS engine; keep the same `narration.wav` contract.
+- English only. For Sinhala narration, use the optional F5-TTS engine documented in `f5-sinhala.md`; for other languages, use on-screen text/captions only, record human voice, or choose another TTS engine. All engines should keep the same `narration.wav` contract.
 - 24 kHz mono: fine for voice, don't use it for music.
 - It is a 792K-param model: clear and natural for its size, but it is not ElevenLabs. Keep sentences short and test one line with the user early.

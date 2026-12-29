@@ -1,11 +1,11 @@
 ---
 name: Instructional Video
-description: Produce instructional / how-to / explainer videos (MP4) end to end on this machine — storyboard and script, animated HTML/CSS scenes rendered locally by html-video (headless Chromium + ffmpeg), offline voiceover with Chotu-TTS, scene-synced narration, local sound effects on HTML animation beats, export, platform-ready finalize and verification. Use whenever the user asks to create, plan, script, voice over, add sound effects to, or update an instructional, tutorial, explainer, onboarding, or how-to video.
+description: Produce instructional / how-to / explainer videos (MP4) end to end on this machine — storyboard and script, animated HTML/CSS scenes rendered locally by html-video (headless Chromium + ffmpeg), offline English or Sinhala voiceover with Chotu-TTS, Coqui Sinhala VITS, or optional F5-TTS, scene-synced narration, local sound effects on HTML animation beats, export, platform-ready finalize and verification. Use whenever the user asks to create, plan, script, voice over, add sound effects to, or update an instructional, tutorial, explainer, onboarding, or how-to video.
 ---
 
-# Instructional Video (html-video + Chotu-TTS)
+# Instructional Video (html-video + local TTS)
 
-Fully local, no API keys: **html-video** turns per-scene HTML/CSS animations into an MP4, **Chotu-TTS** synthesizes the English voiceover on CPU, and **`scripts/sfx.py`** drops local sound effects onto the HTML animation beats. The stock html-video narration uses MiniMax (paid) — **never use it** (no MiniMax voice, music or audio); we inject our own WAVs.
+**html-video** turns per-scene HTML/CSS animations into an MP4; **Chotu-TTS** is the lightweight English CPU voice, and **Coqui Sinhala VITS** is the preferred Sinhala model with built-in speakers and no reference-recording requirement. Optional **F5-TTS Sinhala** needs a reference recording and has non-commercial licensing. All produce the same scene-synced WAV track. **`scripts/sfx.py`** drops local sound effects onto HTML animation beats. The stock html-video narration uses MiniMax (paid) — **never use it** (no MiniMax voice, music or audio); inject our own WAVs.
 
 Skill dir: `~/Desktop/instructional-video/skills/instructional-video/` (paths below are relative to it).
 Everything lives under `~/Desktop/instructional-video/`:
@@ -14,11 +14,13 @@ Everything lives under `~/Desktop/instructional-video/`:
 |---|---|
 | html-video repo (built) | `html-video/` — CLI `node html-video/packages/cli/dist/bin.js` |
 | Chotu-TTS repo + venv | `chotu-tts/`, `.venv/bin/python` |
+| Sinhala VITS venv | `.venv-sinhala/bin/python` — setup in `references/sinhala-vits.md` |
+| Optional Sinhala F5-TTS venv | `.venv-f5/bin/python` — setup in `references/f5-sinhala.md` |
 | Templates (24 visual styles) | `html-video/templates/<id>/` |
 | Sound-effect library | `sound-effect/` — user-supplied MP3s (`whoosh`, `pop-1`, `pop-7`, `swipe-2`, `swipe-3`, `multi-pop-2`), used by `scripts/sfx.py` |
 | Video projects | `videos/<slug>/` (you create: `storyboard.json`, `frames/*.html`, `narration/`, `<slug>.mp4`, `.html-video/`) |
 
-Before starting, read `references/storytelling.md` (script + storyboard rules), `references/html-video.md` (renderer rules, project internals, troubleshooting) and skim `references/chotu-tts.md` (voices, limits).
+Before starting, read `references/storytelling.md` (script + storyboard rules), `references/html-video.md` (renderer rules, project internals, troubleshooting), and the relevant TTS reference (`chotu-tts.md`, `sinhala-vits.md`, or `f5-sinhala.md`).
 
 ## 0. Environment check (once per session)
 
@@ -30,12 +32,12 @@ $D/.venv/bin/python -c "import chotu_tts, onnxruntime; print('tts ok')"
 ```
 
 If missing: `cd $D/html-video && pnpm install && pnpm -r build` and `pnpm exec playwright install chromium`.
-Chotu venv setup (no sudo; uv fetches Python 3.12 because system Python 3.14 has no pip): see `references/chotu-tts.md`.
+Chotu setup: see `references/chotu-tts.md`. Sinhala VITS setup and Apache 2.0 attribution: see `references/sinhala-vits.md`. Optional F5-Sinhala setup, large model download, and non-commercial license requirements: see `references/f5-sinhala.md`.
 
 ## 1. Brief — ask only what is missing
 
 Topic + what the viewer should be able to DO afterwards · audience/skill level · **language** · length (default ~60–90 s) · aspect (default mobile-first `9:16` for TikTok/Shorts/Reels; use `16:9` only when requested) · voice (default `af_heart`) · background music (default none) · sound effects (default **on** — local SFX from `sound-effect/` on the HTML animation beats, see §6b; only skip if the user asks for silent/voice-only).
-**Chotu-TTS is English-only.** If the video is not in English: no Chotu voiceover — build on-screen text/captions only, or tell the user the voice must come from elsewhere.
+Choose `--engine coqui-sinhala-vits` for Sinhala narration and `--engine chotu` for English. Sinhala VITS defaults to the `mettananda` speaker; use `--speaker` to select another bundled voice. It needs no reference recording and the model is Apache 2.0. Use F5 only when specifically requested, with a reference audio clip and its exact transcript; only use reference voices the user has rights to use. The F5 Sinhala model is CC BY-NC 4.0 and must not be used commercially. For other languages, don't use Chotu or either Sinhala-only model.
 
 ## 2. Script + storyboard
 
@@ -62,12 +64,14 @@ Starting points in `assets/`: `example-frame-hook.html`, `example-frame-step.htm
 
 - Default to a plain white background with near-black text, or a plain near-black background with white text. Use one or two strong accent colors to highlight important words, dates, or illustration details.
 - Avoid decorative gradients, glowing effects, dense dashboards, stacks of outlined cards, excessive labels, and ornamental grids. Keep motion restrained and let the narration and illustration carry the story.
-- Prefer one clear, locally supplied character illustration over several decorative widgets. The project-root `characters/SVG/` library is the first place to look for character artwork; select a figure that fits the beat and preserve it as an SVG asset.
+- Prefer one clear, locally supplied character illustration over several decorative widgets. Check the project-root `characters/SVG.zip` (its SVG entries are under `SVG/`) first; select a figure that fits the beat and preserve it as an SVG asset.
+- For distinct points, steps, or callouts, use a small semantic Lucide SVG when it improves scanning. Keep a consistent stroke and accent color, and don't add an icon to every line or use icons as decoration.
 
 Frame HTML rules (renderer is Playwright Chromium recording + ffmpeg, explicit duration — details in `references/html-video.md`):
 - Complete `<!doctype html>…</html>`, full-bleed, `html,body{margin:0;height:100%;overflow:hidden}`, no scrollbars, nothing clipped at the target size (default 1080×1920; use `vw`/`vh`, `clamp()`).
 - CSS `@keyframes` that end with `forwards`; message readable within ~1.5 s and held to the end. Time animations with per-element `animation-delay`; no `--dur`/`--progress` timers, progress bars or step counters.
-- Illustrations: prefer the local project-root `characters/SVG/` assets, or original, locally embedded SVG artwork with a friendly flat-vector feel. Third-party icon libraries (for example Lucide or Heroicons) are optional when they improve clarity. Copy selected files into `videos/<slug>/assets/characters/` and the active `.html-video/projects/<id>/assets/characters/` folder, then reference them from frame HTML with a relative path that works in both locations (for example `../assets/characters/Feliz.svg`). Keep renders offline; check licenses and include required attribution when known. Do not hotlink assets or pass off copied artwork as original.
+- Point icons: use Lucide's static SVG icons for compact, meaningful markers. Store them in `videos/<slug>/assets/icons/` and the active `.html-video/projects/<id>/assets/icons/` folder, then reference them with a relative path that works from both frame locations (for example `../assets/icons/landmark.svg`). Keep the render offline; preserve Lucide's license notice with the assets.
+- Scene illustrations: prefer the local project-root `characters/SVG.zip` pack or, when the Microillustrations MCP server (`https://mcp.microillustrations.com/mcp`) is configured and authorized, a suitable illustration from that service. Save selected illustrations locally in `assets/characters/` and the renderer project's matching assets directory; verify paths and provider terms before use. Never put MCP credentials in project files or hotlink returned assets. If the service isn't available, use the local character pack or original inline SVG artwork.
 - Offline-safe: system font stack or Google Fonts `<link>` (renderer waits for fonts); inline SVG/CSS shapes/emoji instead of external images; no videos.
 - Tag visible text with `data-hv-text="stable_key"`.
 - Retime every animation delay to the `durationSec` that `narration.py` writes back into `storyboard.json` (next step).
@@ -90,7 +94,7 @@ Elements crammed together ("cluttered", "too tight") ruin otherwise good frames.
 - Portrait fits only **2–3 stacked blocks** under the headline. If a fourth block would push the bottom past ~82vh, cut words or merge blocks — never shave the gaps.
 - Measure, don't guess: in Playwright (`viewport 1080×1920`), after animations finish, read `getBoundingClientRect()` for header, `h1`, `.art` and each card, and check the gaps against the table before exporting. Real-time stills of the end state confirm it visually.
 
-## 4. Voiceover (Chotu-TTS)
+## 4. Voiceover (Chotu-TTS or Sinhala VITS)
 
 ```bash
 D=~/Desktop/instructional-video
@@ -98,8 +102,17 @@ $D/.venv/bin/python $D/skills/instructional-video/scripts/narration.py \
   --spec $D/videos/<slug>/storyboard.json --voice af_heart
 ```
 
+For Sinhala, use the isolated VITS environment. The first run downloads the Apache-2.0 model weights from Hugging Face; no reference recording is needed:
+
+```bash
+$D/.venv-sinhala/bin/python $D/skills/instructional-video/scripts/narration.py \
+  --spec $D/videos/<slug>/storyboard.json --engine coqui-sinhala-vits \
+  --speaker mettananda
+```
+
 (`<skill>` below = `$D/skills/instructional-video`.) It synthesizes one WAV per narrated frame (`narration/NN-<frameId>.wav`), sizes every frame `durationSec = max(minSec, 0.35 + speech + 0.55)` (rounded up to 0.1 s), writes those durations back into `storyboard.json`, writes `narration/timeline.json`, and lays all lines at their scene starts into `narration/narration.wav` — the single track html-video mixes at export. A 22-word line ≈ 8 s → frame ≈ 9 s.
-Check the printed table: each `speech` must be shorter than `duration`; total ≈ the brief. Voices: `af_heart` (default), `af_bella`, `af_nicole`, `am_fenrir`, `am_michael`, `am_adam`, `bf_emma`, `bm_lewis`. If a line is mangled, rewrite it as spoken ("forty percent", "A P I") and re-run.
+Check the printed table: each `speech` must be shorter than `duration`; total ≈ the brief. Sinhala VITS speakers are listed in `references/sinhala-vits.md`; the default is `mettananda`. For English, voices: `af_heart` (default), `af_bella`, `af_nicole`, `am_fenrir`, `am_michael`, `am_adam`, `bf_emma`, `bm_lewis`. If a line is mangled, rewrite it as spoken ("forty percent", "A P I") and re-run.
+For explicitly requested F5 Sinhala, use `.venv-f5` and provide an authorized reference recording plus its exact transcript; see `references/f5-sinhala.md`.
 Non-English or no-TTS videos: skip this step and omit `--narration` when attaching; put the message on screen.
 
 ## 5. Build the project (storyboard + frames → html-video)

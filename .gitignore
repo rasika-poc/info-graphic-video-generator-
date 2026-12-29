@@ -18,6 +18,8 @@
 /chotu-tts/
 # Python virtualenv
 /.venv/
+/.venv-sinhala/
+venv-sinhala
 venv/
 
 # ── Node / JS ─────────────────────────────────────────────────────────────
