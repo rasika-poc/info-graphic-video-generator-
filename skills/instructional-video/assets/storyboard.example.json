@@ -32,7 +32,7 @@
     {
       "id": "step_1",
       "kind": "text",
-      "title": "Step 1 — Pick the folder",
+      "title": "Pick the folder",
       "intent": "step",
       "narration": "Step one. Open the folder you want to protect, right click, and choose Compress. This makes a single archive file.",
       "html": "frames/02-step-1.html"
@@ -40,7 +40,7 @@
     {
       "id": "step_2",
       "kind": "text",
-      "title": "Step 2 — Copy it elsewhere",
+      "title": "Copy it elsewhere",
       "intent": "step",
       "narration": "Step two. Copy that archive to a different place. A USB drive, an external disk, or cloud storage all work. Different device, not just a different folder.",
       "html": "frames/03-step-2.html"
@@ -48,7 +48,7 @@
     {
       "id": "step_3",
       "kind": "text",
-      "title": "Step 3 — Test the restore",
+      "title": "Test the restore",
       "intent": "step",
       "narration": "Step three. Open the archive from the backup and check that your files are really inside. A backup you have never restored is only a hope.",
       "html": "frames/04-step-3.html"

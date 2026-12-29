@@ -10,7 +10,6 @@
     --muted: #9aa7bd;
     --accent: #ff7a1a;
     --accent-2: #35d0ba;
-    --dur: 6s; /* set to this frame's durationSec when generating */
   }
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); }
   body {
@@ -52,7 +51,7 @@
   .chip::before { content: ""; width: .7vw; height: .7vw; border-radius: 50%; background: var(--accent); }
   h1 {
     position: relative;
-    margin: 2.2vw 0 1.4vw;
+    margin: 2.6vw 0 0;
     font-size: 7.4vw; line-height: 1.02; letter-spacing: -.035em; font-weight: 800;
     max-width: 80vw;
   }
@@ -66,22 +65,12 @@
   h1 em { font-style: normal; color: var(--accent); }
   .sub {
     position: relative;
+    margin-top: 2.2vw;
     font-size: 2vw; color: var(--muted); max-width: 58vw; line-height: 1.4;
     opacity: 0; animation: rise .7s cubic-bezier(.2,.7,.2,1) 1.35s forwards;
   }
   .sub b { color: var(--accent-2); font-weight: 700; }
-  .bar {
-    position: absolute; left: 8vw; right: 8vw; bottom: 5vh; height: .35vw; border-radius: 1vw;
-    background: rgba(255,255,255,.09); overflow: hidden;
-  }
-  .bar i {
-    display: block; height: 100%; width: 100%;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
-    transform-origin: left; transform: scaleX(0);
-    animation: fill var(--dur) linear .3s forwards;
-  }
   @keyframes rise { to { opacity: 1; transform: none; } }
-  @keyframes fill { to { transform: scaleX(.2); } } /* hook = 1st of 5 frames → 20% */
 </style>
 </head>
 <body>
@@ -93,7 +82,6 @@
       <span class="w"><em>fail</em></span> <span class="w">one</span> <span class="w">day.</span>
     </h1>
     <p class="sub" data-hv-text="subline">Back up your files in <b>three simple steps</b> — before it does.</p>
-    <div class="bar"><i></i></div>
   </div>
 </body>
 </html>

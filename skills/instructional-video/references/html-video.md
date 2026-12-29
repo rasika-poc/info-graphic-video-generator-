@@ -89,7 +89,7 @@ Template HTML may be a single file (`index.html`) or an entry that stitches `com
 - Sizes in `vw`/`vh` or `%` work at any resolution; fixed px values designed for 1920×1080 need scaling for 1080×1920. Use `clamp()`/vw units.
 - Animations: CSS `@keyframes` (start immediately on load, so end state with `animation-fill-mode: forwards`), WAAPI, or CDN GSAP. Animations are frozen while fonts load, then released — so a `0% {opacity:0}` opening is safe.
 - Key message must be readable within ~1.5 s and stay until the end. Do not loop away the content; do not rely on timers longer than `durationSec`.
-- A frame's duration is fixed by the graph (`durationSec`), so time-based decorations (progress bars) can use an inline `--dur: 7s` custom property set when you write the frame.
+- A frame's duration is fixed by the graph (`durationSec`); time animations with per-element `animation-delay`. Don't add progress bars, step counters or timelines — the frame doesn't need to show time (`--dur` / `--progress` timers are unnecessary chrome).
 - Google Fonts `<link>` is fine (renderer waits for them) but offline-safe = system font stack (`system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`; mono: `ui-monospace, "Cascadia Code", Menlo, Consolas, monospace`). If a font fails to load, text flashes/falls back.
 - No external images/videos that may 404 or be slow; inline SVG, CSS shapes, emoji are safest. Base64 small logos if needed.
 - Tag visible text nodes with `data-hv-text="stable_key"` (studio inline-edit convention; harmless otherwise).
@@ -117,6 +117,7 @@ pnpm --filter @html-video/adapter-hyperframes exec playwright install chromium
 | `dist/context.js` missing | `cd repo && pnpm -r build` |
 | `ffmpeg not found` | `sudo apt-get install -y ffmpeg` |
 | Export hangs/fails on a frame | open that frame's HTML in Chromium; look for external resources that never load; remove them |
+| A frame in the exported MP4 freezes partway (often the last frame) and its `<project>/frames/NN.mp4` is much smaller / rendered much longer than the others | Chromium capture stalled mid-frame (transient). Re-run `hv.mjs export`, confirm `NN.mp4` size/duration is normal, then `sfx.py finalize` and re-check that frame's end still |
 | Audio missing in mp4 | `project.soundtrack.narrationAssetId` must match an asset id in `project.assets` whose `path` exists; re-run `hv.mjs attach` then `hv.mjs export` |
 | Video longer/shorter than expected | durations come from `content-graph.json` nodes `durationSec`; re-run `narration.py` then `hv.mjs build` (new project) |
 | Frames look tiny/wrong aspect | set `"aspect"` (and optionally `"resolution": {width,height}`) in storyboard; portrait = `9:16` |

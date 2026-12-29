@@ -18,7 +18,7 @@ Total: 5–8 frames for a 60 s video, 8–12 for 90–120 s. Above ~10 frames, c
 - **Verbs first, second person**: "Click Export", "Name the file", not "The user should now proceed to export".
 - **Concrete > abstract**: real menu names, real file names, real numbers, real command lines. If the topic is software, show the command as code text on screen.
 - **No walls of text.** Bullets are cues, the voice carries the explanation.
-- **Continuity**: put a small "Step 2 of 4" and a progress bar on step frames. Keep the same grid, palette and corner radius across frames; vary the layout only for hook/recap.
+- **Continuity without counters**: keep the same grid, palette, kicker placement and corner radius across frames; vary the layout only for hook/recap. The sequence is carried by the voiceover and kicker chips — **never put "Step 2 of 4" badges, progress bars, "0N / 05" tags, chapter dots or timelines on screen** (they waste space and read as filler).
 
 ## Storyboard schema (`storyboard.json`)
 
@@ -66,6 +66,8 @@ Total: 5–8 frames for a 60 s video, 8–12 for 90–120 s. Above ~10 frames, c
 
 - [ ] Every step frame has exactly one action verb as its headline.
 - [ ] On-screen text fits with generous margins at both 1920×1080 and 1080×1920 (use vw/vh units).
+- [ ] No progress bar, step badge, "0N / 05" tag, timeline, chapter dots or step counter anywhere on screen.
+- [ ] Air between blocks: header → kicker clear, headline → art ≥ 5.5vw (9:16) / ≥ 3vw (16:9), card-to-card ≥ 2.6vw (9:16) / ≥ 1.8vw (16:9); lowest element above the bottom safe zone (~80–82% of height in 9:16).
 - [ ] Spoken script reads naturally aloud; numbers/APIs written as spoken.
 - [ ] No frame depends on something said in another frame to be legible (viewers scan).
 - [ ] Titles, bullets and captions share one font family and at most two accent colors.

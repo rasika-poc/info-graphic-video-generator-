@@ -41,7 +41,8 @@ Topic + what the viewer should be able to DO afterwards · audience/skill level 
 
 Create `~/Desktop/instructional-video/videos/<slug>/` and copy `assets/storyboard.example.json` there as `storyboard.json`; rewrite it. Schema and instructional rules: `references/storytelling.md`. In short:
 
-- Arc: hook/problem → what you'll learn → one frame per step ("Step 2 of 3" badge + progress bar) → common mistake (optional) → recap + next action.
+- Arc: hook/problem → what you'll learn → one frame per step → common mistake (optional) → recap + next action.
+- **No on-screen step counters or timelines**: never draw a progress bar, "Step 2 of 3" badge, numbered tag ("02 / 05"), chapter dots or a timeline. They eat space and read as clutter — the voiceover and kicker chips carry the sequence.
 - 5–8 frames for ≤ 90 s. One action per step frame. Headline ≤ 8 words on screen; narration 15–30 words per frame (≈ 6–10 s of speech), conversational, concrete (real names, numbers, commands).
 - Never read the screen text verbatim; screen = cues, voice = why/how/gotcha.
 - Each frame entry: `id` (e.g. `hook`, `step_1`), `title`, `minSec`, `narration`, `html` (`frames/NN-name.html`).
@@ -55,15 +56,32 @@ $HV inspect-template frame-build-minimal
 ```
 
 Open the template's HTML (`html-video/templates/<id>/index.html` or `source/index.html`) and reuse its palette, typography, layout and motion language to **author fresh frame HTML yourself** (templates are style references — their input schemas are empty). Good bases: `frame-build-minimal`, `frame-swiss-grid`, `frame-vignelli`, `frame-kinetic-type`, `vfx-text-cursor`, `frame-decision-tree`; `frame-data-chart-nyt`/`frame-data-rollup` for numbers; `frame-logo-outro` for end cards.
-Starting points in `assets/`: `example-frame-hook.html`, `example-frame-step.html` (16:9, vw-based, progress bar driven by `--dur` / `--progress`).
+Starting points in `assets/`: `example-frame-hook.html`, `example-frame-step.html` (16:9, vw-based, no progress bars — chip → headline → cues/art with room to breathe).
 
 Frame HTML rules (renderer is Playwright Chromium recording + ffmpeg, explicit duration — details in `references/html-video.md`):
 - Complete `<!doctype html>…</html>`, full-bleed, `html,body{margin:0;height:100%;overflow:hidden}`, no scrollbars, nothing clipped at 1920×1080 or 1080×1920 (use `vw`/`vh`, `clamp()`).
-- CSS `@keyframes` that end with `forwards`; message readable within ~1.5 s and held to the end; set `--dur` to the frame's `durationSec` for progress bars.
+- CSS `@keyframes` that end with `forwards`; message readable within ~1.5 s and held to the end. Time animations with per-element `animation-delay`; no `--dur`/`--progress` timers, progress bars or step counters.
 - Offline-safe: system font stack or Google Fonts `<link>` (renderer waits for fonts); inline SVG/CSS shapes/emoji instead of external images; no videos.
 - Tag visible text with `data-hv-text="stable_key"`.
-- Set `"durationSec"` back into `storyboard.json` after narration (next step) so `--dur` values match.
+- Retime every animation delay to the `durationSec` that `narration.py` writes back into `storyboard.json` (next step).
 - **Sound-effect beats:** as you write each animation (`animation-delay`, `--d`, keyframe start), note the start time of the few big beats the viewer should *hear* — card flip, stamp, art/table rising in, underline swipe, meter fill, card/CTA pop. You will put them in that frame's `sfx` array in `storyboard.json` (§6b), so keep a comment or list next to the CSS delays.
+
+### Spacing & density — give every block air (the #1 thing users complain about)
+
+Elements crammed together ("cluttered", "too tight") ruin otherwise good frames. Budget the vertical rhythm **before** authoring, and cut text/blocks rather than closing gaps:
+
+| Gap (fraction of frame) | 16:9 (1920×1080) | 9:16 (1080×1920) |
+|---|---|---|
+| brand/header top | 3–4vh | 4.3vh (fixed) |
+| header → chip/kicker | ≥ 3.5vh | main starts at **10.6–11vh** (≥ 85px under the brand) |
+| chip → headline | 1.2–2vw | 2.4–2.6vw (`h1{margin-top}`) |
+| headline (incl. underline) → artwork | 3–4vw | **≥ 5.5–6vw** (`.art{margin-top}`) |
+| stacked cards/blocks | 1.8–2.5vw | **≥ 2.6–3vw** |
+| inside cards: padding / row gaps | 1.6–2vw / 1vw | 2.2–2.6vw / 1.2–1.5vw |
+| lowest element (9:16) | keep within safe area | above **~80–82vh** (bottom ~18–20% free for TikTok/Reels UI + captions) |
+
+- Portrait fits only **2–3 stacked blocks** under the headline. If a fourth block would push the bottom past ~82vh, cut words or merge blocks — never shave the gaps.
+- Measure, don't guess: in Playwright (`viewport 1080×1920`), after animations finish, read `getBoundingClientRect()` for header, `h1`, `.art` and each card, and check the gaps against the table before exporting. Real-time stills of the end state confirm it visually.
 
 ## 4. Voiceover (Chotu-TTS)
 
@@ -147,16 +165,17 @@ python3 <skill>/scripts/sfx.py finalize --spec $V/storyboard.json   # platform p
 
 - Require `"ok": true`: video `h264` at expected width×height, fps = storyboard `fps`, duration ≈ `total_sec` (±0.25 s); one AAC 48 kHz stereo audio stream; decode clean; `moov` before `mdat`; `mean_volume` > −40 dB; no clipping.
 - `narration-sfx.wav` / `narration.wav` must exist; if audio is missing, the soundtrack did not attach — re-run step 6, export, finalize.
-- **Eyeball every scene**: `mkdir -p /tmp/hvcheck && ffmpeg -ss <start+1.6> -i "$V/<output>.mp4" -frames:v 1 -y /tmp/hvcheck/s1.png` for each `start` in `narration/timeline.json` (add 0 s if no narration), then open the PNGs with the Read tool. Check for clipped/overflowing text, overlap, unreadable contrast, typos, wrong step numbers, missing bullet.
+- **Eyeball every scene, start AND end**: extract stills from the **final** MP4 with Read — one ~1.6 s after each `start` in `narration/timeline.json` (add 0 s if no narration) and one at each frame's **held end state** (`start + duration − 0.4`). Check: clipped/overflowing text, overlap, unreadable contrast, typos, missing bullet, **no progress bar / step counter**, and **enough air between blocks** (brand→kicker, headline→art, card→card).
+- **Watch for stalled frame renders**: the engine renders one MP4 per frame into `<project>/.html-video/projects/<id>/frames/NN.mp4`. If one is much smaller than its neighbours or its render took far longer, Chromium stalled mid-frame and froze the picture (typically the last frame, ~4 s of frozen animation). `sfx.py finalize` cannot see this — re-run `hv.mjs export` and re-check that frame's end still.
 - Fix loop: frame HTML → `hv.mjs frame …` → `hv.mjs export …` → `sfx.py finalize …` → re-check that still. Changing narration or durations → `narration.py` → `hv.mjs build` → `attach` → `export` → `sfx.py build` (cues shift with frame starts!) → `sfx.py finalize`. Changing only cues → `sfx.py build` → `sfx.py finalize`.
 
 ## 8. Format variants (9:16 Shorts/Reels/TikTok, 1:1)
 
 A vertical version is a **separate project folder** (e.g. `videos/<slug>-vertical/`) with `"aspect":"9:16"` → 1080×1920, **not a crop**. Author fresh frame HTML for portrait:
-- Design at 1080×1920 using `vw` (1vw = 10.8px): header at `top:5.2vh`, 5-segment progress bar at `top:10.6vh` (not the bottom — TikTok/Reels UI covers the bottom ~25%), one column: chip → headline (explicit `.line` blocks, 9–10.4vw font) → art → caption rows. Keep key content above `~84vh`; 4–5 lines of headline max.
+- Design at 1080×1920 using `vw` (1vw = 10.8px): brand/header at `top:4.3vh`, main column at `top:10.6–11vh` with 6.4vw side margins; one column: chip → headline (`margin-top` 2.4–2.6vw, explicit `.line` blocks, 9–10.4vw font) → art (`margin-top` 5.5–6vw) → optional caption rows. Stacked cards stay ≥ 2.6vw apart; keep the lowest element above ~80–82vh (TikTok/Reels UI and captions cover the bottom). **No progress bar, step counter or timeline** at the top or bottom. 3–4 lines of headline max.
 - Scale 16:9 art elements by `×2.3` when reusing them (table `33.5×21.5vw` → `78×50vw`, cards `25×29vw` → `44×50vw`, icon tiles `4.3vw` → `11–12vw`).
 - Shorter script for social (~40–50 s): trim each scene to its strongest sentences, update `frames[].narration`, **delete every `frames[].durationSec`** (narration.py keeps an existing longer duration, so shortening won't shrink the frame otherwise), then re-run `narration.py` and re-time the CSS animation delays to the new durations.
-- Example to copy from: `~/Desktop/instructional-video/videos/why-2026-became-2016-vertical/` (5 scenes, 1080×1920, 47.5 s).
+- Example to copy from: `~/Desktop/instructional-video/videos/shop-pos-offline-vertical/` (5 scenes, 1080×1920, 60 s, no progress bar, current spacing — best reference). `why-2026-became-2016-vertical/` is an older portrait example whose top progress bar is the old style: copy its grid/palette only, not that bar.
 
 **Platform-ready finalize pass** (after `hv.mjs export`, for any format) is `scripts/sfx.py finalize` from step 7 — don't hand-roll it. The raw export is H.264 High / yuv420p with **AAC mono 24 kHz**, ≈ −20.7 LUFS, and `moov` at the end; `finalize` keeps the video stream untouched and replaces the audio with the narration (or narration+SFX mix), loudness-normalised to −14 LUFS / TP −1.5 dB, **AAC 48 kHz stereo**, `+faststart`, then runs the checks. Without `finalize` (or loudnorm) speech sits around −20.7 LUFS.
 
@@ -167,6 +186,8 @@ Report: final MP4 path, duration, resolution/fps, frame count, voice used, sound
 ## Hard rules
 
 - After shortening narration: delete `durationSec` from the affected frames before re-running `narration.py` (it never shrinks an existing durationSec).
+- **Never** draw a progress bar, "Step 2 of 3" badge, "0N / 05" tag, timeline or chapter dots in a frame — the user has explicitly rejected them. No `--dur` / `--progress` chrome.
+- **Never close gaps to make content fit.** Cut words or a block instead. Minimums: headline→art ≥ 5.5vw (9:16), card-to-card ≥ 2.6vw (9:16) / 1.8vw (16:9), brand→kicker ≥ 3.5vh of clear air; measure rects in Playwright before export.
 - Work only inside `~/Desktop/instructional-video/`; never create projects inside `html-video/` itself.
 - Keep `storyboard.json` the single source of truth; narration text **and `sfx` cues** live there too.
 - No MiniMax / paid APIs / online audio; no network at render time (voice, SFX, fonts, images all local). SFX come only from `sound-effect/` (or files the user supplies), mixed by `scripts/sfx.py`.
